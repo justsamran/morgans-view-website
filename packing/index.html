@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Packing Checklist</title>
+<meta name="description" content="A weather-aware packing checklist that remembers what you've packed.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#F6F2EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10181F" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Packing">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F6F2EC; --card: #FFFFFF; --ink: #14202B; --muted: #5A6570; --line: rgba(20,32,43,0.12);
+    --accent: #A9512E; --accent-soft: #F3E3DA; --ok: #2F7A55; --ok-soft: #E2F1E8; --chip: #EFE8DE;
+    --warn-soft: #FFF4DC; --warn: #8A5A00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10181F; --card: #18232D; --ink: #ECE7DF; --muted: #A2ACB5; --line: rgba(236,231,223,0.14);
+      --accent: #E0855E; --accent-soft: #3A2A22; --ok: #6CC79A; --ok-soft: #1D3529; --chip: #23303B;
+      --warn-soft: #3A3018; --warn: #F0C46A;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10181F; --card: #18232D; --ink: #ECE7DF; --muted: #A2ACB5; --line: rgba(236,231,223,0.14);
+    --accent: #E0855E; --accent-soft: #3A2A22; --ok: #6CC79A; --ok-soft: #1D3529; --chip: #23303B;
+    --warn-soft: #3A3018; --warn: #F0C46A;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Archivo', system-ui, sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.45; }
+  input, select, button, textarea { font: inherit; color: inherit; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 80px max(16px, env(safe-area-inset-left)); }
+  header h1 { font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: clamp(30px, 6vw, 44px); margin: 8px 0 4px; letter-spacing: -0.01em; }
+  header p { margin: 0 0 20px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 14px; color: var(--muted); font-weight: 600; }
+  .card h3 { font-size: 15px; margin: 18px 0 8px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  label.f { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  input[type=text], input[type=number], input[type=date], select {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 16px;
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .seg, .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .seg label, .chips label { cursor: pointer; }
+  .seg input, .chips input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg span, .chips span { display: inline-block; padding: 8px 13px; border-radius: 999px; background: var(--chip); border: 1px solid transparent; font-size: 14px; user-select: none; }
+  .seg input:checked + span, .chips input:checked + span { background: var(--ink); color: var(--bg); }
+  .seg input:focus-visible + span, .chips input:focus-visible + span { outline: 2px solid var(--accent); }
+  .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .hidden { display: none !important; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 11px 18px; border-radius: 8px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); cursor: pointer; font-weight: 500; font-size: 15px; }
+  .btn:hover { background: var(--accent); border-color: var(--accent); }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn.ghost:hover { border-color: var(--ink); background: transparent; }
+  .btn.small { padding: 7px 12px; font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .geo-results { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+  .geo-results button { text-align: left; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+  .geo-results button:hover { border-color: var(--ink); }
+  .picked { margin-top: 6px; font-size: 14px; color: var(--ok); }
+  .med-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .med { display: inline-flex; align-items: center; gap: 4px; background: var(--chip); padding: 5px 6px 5px 11px; border-radius: 999px; font-size: 14px; }
+  .med button { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 16px; line-height: 1; padding: 2px 5px; }
+  /* trip summary */
+  .summary-title { font-family: 'Newsreader', Georgia, serif; font-size: 26px; margin: 0; }
+  .meta { color: var(--muted); font-size: 14px; }
+  .days { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; margin-top: 12px; scrollbar-width: thin; }
+  .day { flex: 0 0 auto; min-width: 74px; text-align: center; padding: 8px 6px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font-size: 12px; }
+  .day .ic { font-size: 22px; display: block; margin: 2px 0; }
+  .day b { font-size: 14px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { font-size: 12px; padding: 4px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+  .notice { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-top: 10px; }
+  .bags { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .bag { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: var(--bg); }
+  .bag .big { font-size: 18px; font-weight: 600; margin: 4px 0; }
+  .bag ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
+  .bag li { margin-bottom: 3px; }
+  /* checklist */
+  .sticky { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); padding: 10px 0; margin-bottom: 8px; }
+  .progress { height: 10px; background: var(--chip); border-radius: 999px; overflow: hidden; }
+  .progress i { display: block; height: 100%; background: var(--ok); width: 0; transition: width .3s; }
+  .prog-text { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .cat { margin-bottom: 14px; }
+  .cat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; cursor: pointer; user-select: none; }
+  .cat-head h3 { margin: 0; font-size: 17px; }
+  .cat-head .cnt { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .cat.done .cat-head .cnt { color: var(--ok); font-weight: 600; }
+  .items { list-style: none; margin: 10px 0 0; padding: 0; }
+  .item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 4px; border-top: 1px solid var(--line); }
+  .item input[type=checkbox] { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--ok); flex: 0 0 auto; cursor: pointer; }
+  .item .body { flex: 1; min-width: 0; }
+  .item .lbl { cursor: pointer; }
+  .item .qty { display: inline-block; font-size: 12px; font-weight: 600; background: var(--chip); padding: 1px 7px; border-radius: 999px; margin-left: 4px; }
+  .item .note { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .item .where { font-size: 11px; color: var(--muted); white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; padding: 2px 7px; margin-top: 2px; }
+  .item .where.carry { color: var(--accent); border-color: var(--accent); }
+  .item .x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 18px; padding: 0 4px; line-height: 1; opacity: .5; }
+  .item .x:hover { opacity: 1; color: var(--accent); }
+  .item.checked .lbl { text-decoration: line-through; color: var(--muted); }
+  .item.checked { background: var(--ok-soft); border-radius: 6px; }
+  .hide-done .item.checked { display: none; }
+  .add-row { display: flex; gap: 6px; margin-top: 8px; }
+  .add-row input { flex: 1; padding: 8px 10px; font-size: 14px; }
+  .linkbtn { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; font-size: 13px; text-decoration: underline; }
+  .collapsed .items, .collapsed .add-row { display: none; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 30px; }
+  @media print {
+    .no-print, .add-row, .item .x, .toolbar { display: none !important; }
+    body { background: #fff; color: #000; }
+    .card { border: 0; padding: 0; }
+    .sticky { position: static; }
+    .collapsed .items { display: block; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Packing checklist</h1>
+    <p>Tell it about the trip. It checks the weather and builds a full list. Your ticks are saved on this device until you clear them.</p>
+  </header>
+
+  <!-- ============ SETUP ============ -->
+  <section id="setup" class="card">
+    <h2>1 · The trip</h2>
+    <div class="grid">
+      <div style="grid-column: 1 / -1">
+        <label class="f" for="dest">Where are you going?</label>
+        <div class="row" style="flex-wrap: nowrap">
+          <input type="text" id="dest" placeholder="City or town, e.g. Lisbon" autocomplete="off">
+          <button class="btn ghost" id="destSearch" type="button">Find</button>
+        </div>
+        <div id="geoResults" class="geo-results"></div>
+        <div id="picked" class="picked"></div>
+      </div>
+      <div>
+        <label class="f" for="start">Leaving on</label>
+        <input type="date" id="start">
+      </div>
+      <div>
+        <label class="f" for="days">Days away</label>
+        <input type="number" id="days" min="1" max="90" value="5">
+        <p class="hint" id="returnHint"></p>
+      </div>
+    </div>
+
+    <h3>How are you getting there?</h3>
+    <div class="seg" data-name="travel">
+      <label><input type="radio" name="travel" value="intl" checked><span>International flight</span></label>
+      <label><input type="radio" name="travel" value="local"><span>Local flight</span></label>
+      <label><input type="radio" name="travel" value="road"><span>Road trip</span></label>
+    </div>
+
+    <h3>What kind of trip?</h3>
+    <div class="seg">
+      <label><input type="radio" name="purpose" value="holiday" checked><span>Holiday</span></label>
+      <label><input type="radio" name="purpose" value="work"><span>Work</span></label>
+      <label><input type="radio" name="purpose" value="both"><span>Work and holiday</span></label>
+    </div>
+
+    <div id="workBlock" class="hidden">
+      <h3>What's the work dress code during the day?</h3>
+      <div class="seg">
+        <label><input type="radio" name="workDress" value="formal"><span>Formal business (suits)</span></label>
+        <label><input type="radio" name="workDress" value="smart" checked><span>Business casual</span></label>
+        <label><input type="radio" name="workDress" value="relaxed"><span>Relaxed work wear</span></label>
+      </div>
+      <div class="grid" style="margin-top:12px">
+        <div>
+          <label class="f" for="workDays">Working days</label>
+          <input type="number" id="workDays" min="1" max="90" value="3">
+        </div>
+      </div>
+      <h3>Anything extra for work?</h3>
+      <div class="chips">
+        <label><input type="checkbox" name="workExtra" value="present"><span>Presenting / speaking</span></label>
+        <label><input type="checkbox" name="workExtra" value="client"><span>Client meetings</span></label>
+        <label><input type="checkbox" name="workExtra" value="site"><span>Site visits (PPE / boots)</span></label>
+        <label><input type="checkbox" name="workExtra" value="conference"><span>Conference / expo</span></label>
+      </div>
+    </div>
+
+    <h3>Any formal evening functions?</h3>
+    <div class="grid">
+      <div>
+        <label class="f" for="formalCount">How many?</label>
+        <input type="number" id="formalCount" min="0" max="20" value="0">
+      </div>
+      <div id="formalCodeWrap" class="hidden">
+        <label class="f" for="formalCode">Dress code</label>
+        <select id="formalCode">
+          <option value="smart">Smart evening / dinner</option>
+          <option value="cocktail" selected>Cocktail</option>
+          <option value="blacktie">Black tie / gala</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="holidayBlock">
+      <h3>What sort of holiday? <span class="hint">(pick any)</span></h3>
+      <div class="chips">
+        <label><input type="checkbox" name="style" value="beach"><span>🏖 Beach</span></label>
+        <label><input type="checkbox" name="style" value="city"><span>🏙 City</span></label>
+        <label><input type="checkbox" name="style" value="safari"><span>🦁 Safari / bush</span></label>
+        <label><input type="checkbox" name="style" value="hiking"><span>🥾 Hiking / mountains</span></label>
+        <label><input type="checkbox" name="style" value="ski"><span>⛷ Ski / snow</span></label>
+        <label><input type="checkbox" name="style" value="cruise"><span>🚢 Cruise</span></label>
+        <label><input type="checkbox" name="style" value="wedding"><span>💍 Wedding</span></label>
+        <label><input type="checkbox" name="style" value="family"><span>🏡 Visiting family / friends</span></label>
+      </div>
+    </div>
+
+    <h3>Activities <span class="hint">(pick any)</span></h3>
+    <div class="chips">
+      <label><input type="checkbox" name="act" value="gym"><span>Gym / running</span></label>
+      <label><input type="checkbox" name="act" value="swim"><span>Swimming / pool</span></label>
+      <label><input type="checkbox" name="act" value="dinners"><span>Smart dinners out</span></label>
+      <label><input type="checkbox" name="act" value="golf"><span>Golf</span></label>
+      <label><input type="checkbox" name="act" value="spa"><span>Spa</span></label>
+    </div>
+
+    <h3>Packing style</h3>
+    <div class="seg">
+      <label><input type="radio" name="packer" value="light"><span>Travel light</span></label>
+      <label><input type="radio" name="packer" value="normal" checked><span>Normal</span></label>
+      <label><input type="radio" name="packer" value="ready"><span>Ready for anything</span></label>
+    </div>
+    <div class="chips" style="margin-top:10px">
+      <label><input type="checkbox" id="laundry"><span>I'll have laundry access</span></label>
+    </div>
+
+    <h2 style="margin-top:26px">2 · Things you always take <span style="text-transform:none;letter-spacing:0">(saved for every trip)</span></h2>
+    <h3 style="margin-top:0">My travel medication</h3>
+    <div id="medList" class="med-list"></div>
+    <div class="add-row" style="margin-top:0">
+      <input type="text" id="medInput" placeholder="Add a medication…">
+      <button class="btn ghost small" id="medAdd" type="button">Add</button>
+    </div>
+
+    <h3>My always-pack extras</h3>
+    <div id="alwaysList" class="med-list"></div>
+    <div class="add-row" style="margin-top:0">
+      <input type="text" id="alwaysInput" placeholder="e.g. Kindle, favourite pillowcase…">
+      <button class="btn ghost small" id="alwaysAdd" type="button">Add</button>
+    </div>
+
+    <h3>Personal care</h3>
+    <div class="chips" id="careChips">
+      <label><input type="checkbox" name="care" value="shave"><span>Shaving kit</span></label>
+      <label><input type="checkbox" name="care" value="makeup"><span>Makeup</span></label>
+      <label><input type="checkbox" name="care" value="hair"><span>Hair styling tools</span></label>
+      <label><input type="checkbox" name="care" value="contacts"><span>Contact lenses</span></label>
+      <label><input type="checkbox" name="care" value="glasses"><span>Glasses</span></label>
+      <label><input type="checkbox" name="care" value="period"><span>Period products</span></label>
+      <label><input type="checkbox" name="care" value="skincare"><span>Skincare routine</span></label>
+    </div>
+
+    <div class="grid" style="margin-top:14px">
+      <div>
+        <label class="f" for="home">I live in (for plug adapters)</label>
+        <select id="home"></select>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:22px">
+      <button class="btn" id="build" type="button">Build my packing list →</button>
+      <button class="btn ghost hidden" id="cancelEdit" type="button">Cancel</button>
+      <span id="buildMsg" class="hint"></span>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="results" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content: space-between; align-items: flex-start">
+        <div>
+          <p class="summary-title" id="sumTitle"></p>
+          <div class="meta" id="sumMeta"></div>
+        </div>
+        <button class="btn ghost small no-print" id="editTrip" type="button">Edit trip</button>
+      </div>
+      <div id="weatherBox"></div>
+      <div class="tags" id="climateTags"></div>
+      <div class="row no-print" style="margin-top:12px">
+        <label class="f" for="climateOverride" style="margin:0">Weather not right?</label>
+        <select id="climateOverride" style="width:auto; padding:6px 10px; font-size:14px">
+          <option value="">Use forecast</option>
+          <option value="hot">Hot (28°C+)</option>
+          <option value="warm">Warm (22–28°C)</option>
+          <option value="mild">Mild (15–22°C)</option>
+          <option value="cool">Cool (8–15°C)</option>
+          <option value="cold">Cold (0–8°C)</option>
+          <option value="freezing">Freezing / snow</option>
+        </select>
+        <span class="chips" style="display:inline-flex"><label><input type="checkbox" id="rainOverride"><span style="padding:6px 11px;font-size:13px">Expect rain</span></label></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Luggage plan</h2>
+      <div class="bags" id="bags"></div>
+    </div>
+
+    <div class="card" id="listCard">
+      <div class="sticky">
+        <div class="prog-text"><strong id="progLabel">0 of 0 packed</strong><span id="progPct">0%</span></div>
+        <div class="progress"><i id="progBar"></i></div>
+        <div class="toolbar">
+          <div class="seg" style="gap:6px">
+            <label><input type="radio" name="view" value="cat" checked><span style="padding:6px 11px;font-size:13px">By category</span></label>
+            <label><input type="radio" name="view" value="bag"><span style="padding:6px 11px;font-size:13px">By bag</span></label>
+          </div>
+          <div class="chips" style="gap:6px">
+            <label><input type="checkbox" id="hideDone"><span style="padding:6px 11px;font-size:13px">Hide packed</span></label>
+          </div>
+          <button class="btn ghost small" id="printBtn" type="button">Print</button>
+          <button class="btn ghost small" id="clearTicks" type="button">Clear ticks</button>
+          <button class="btn ghost small" id="newTrip" type="button">New trip</button>
+        </div>
+      </div>
+      <div id="list"></div>
+      <p class="hint" id="removedNote"></p>
+    </div>
+  </section>
+
+  <footer>Weather data from Open-Meteo. Everything you enter stays in this browser.</footer>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const KEY = 'packlist.state.v1', PKEY = 'packlist.prefs.v1';
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+const DEFAULT_MEDS = ['Probiotics', 'Charcoal tablets', 'Headache tablets', 'Somnils (sleeping tablets)'];
+let prefs = Object.assign({ meds: DEFAULT_MEDS.slice(), always: [], care: [], home: 'ZA' }, load(PKEY, {}));
+let S = Object.assign({ trip: null, weather: null, checked: {}, hidden: {}, custom: [], collapsed: {}, view: 'cat', hideDone: false }, load(KEY, {}));
+const persist = () => save(KEY, S);
+const persistPrefs = () => save(PKEY, prefs);
+
+/* ---------------- Plugs ---------------- */
+const PLUGS = {
+  ZA:['M','N','C','D'], NA:['D','M'], LS:['M'], SZ:['M'], BW:['D','G','M'], ZW:['D','G'], ZM:['C','D','G'], MZ:['C','F','M'], MW:['G'], MU:['C','G'], SC:['G'], KE:['G'], TZ:['D','G'], UG:['G'], RW:['C','J'], NG:['D','G'], GH:['D','G'], EG:['C','F'], MA:['C','E'], TN:['C','E'], MG:['C','D','E','J','K'], ET:['C','F','G'],
+  GB:['G'], IE:['G'], MT:['G'], CY:['G'], HK:['G'], SG:['G'], MY:['G'], AE:['C','D','G'], QA:['D','G'], BH:['G'], KW:['C','G'], OM:['C','G'], SA:['G'], JO:['C','D','F','G','J'],
+  US:['A','B'], CA:['A','B'], MX:['A','B'], JP:['A','B'], TW:['A','B'], CU:['A','B','C','L'], JM:['A','B'], DO:['A','B','C'], BS:['A','B'], CR:['A','B'], PA:['A','B'], PE:['A','C'], CO:['A','B'], EC:['A','B'], TH:['A','B','C','O'], VN:['A','C'], PH:['A','B','C'], BR:['C','N'], AR:['C','I'], CL:['C','L'], UY:['C','F','I','L'],
+  AU:['I'], NZ:['I'], FJ:['I'], PG:['I'], CN:['A','C','I'], IN:['C','D','M'], LK:['D','G','M'], NP:['C','D','M'], PK:['C','D'], BD:['C','D','G','K'], MV:['C','D','G','J','K','L'], ID:['C','F'], KR:['C','F'], IL:['C','H'], TR:['C','F'], RU:['C','F'],
+  IT:['C','F','L'], CH:['C','J'], DK:['C','E','F','K'], FR:['C','E'], BE:['C','E'], PL:['C','E'], CZ:['C','E'], SK:['C','E'],
+};
+['DE','ES','PT','NL','AT','GR','SE','NO','FI','HU','HR','RO','BG','SI','IS','LU','EE','LV','LT','RS','ME','BA','AL','MK','UA','GE','AM','AZ','KZ','LB','MC','AD','SM','VA'].forEach(c => PLUGS[c] = ['C','F']);
+const LOW_V = new Set(['US','CA','MX','JP','TW','CU','JM','BS','CR','PA','CO','EC','DO']);
+const COUNTRIES = [['ZA','South Africa'],['GB','United Kingdom'],['US','United States'],['AU','Australia'],['NZ','New Zealand'],['IE','Ireland'],['DE','Germany'],['NL','Netherlands'],['FR','France'],['CA','Canada'],['AE','United Arab Emirates'],['NA','Namibia'],['BW','Botswana'],['KE','Kenya'],['IN','India'],['SG','Singapore']];
+
+function adapterPlan(destCC) {
+  const home = PLUGS[prefs.home] || ['C'];
+  const dest = PLUGS[destCC];
+  if (!destCC) return null;
+  if (!dest) return { need: true, label: 'Universal travel adapter', note: `Plug type for this country isn't in my list. A universal adapter covers it.` };
+  const homeMain = home[0];
+  if (dest.includes(homeMain)) return { need: false, dest, note: `Same plugs as home (Type ${dest.join(', ')}). No adapter needed.` };
+  const fitsC = ['C','E','F','J','K','L','N'].some(t => dest.includes(t)) && home.includes('C');
+  const lowV = LOW_V.has(destCC);
+  let note = `Sockets there are Type ${dest.join(' / ')}.`;
+  if (fitsC) note += ' Thin 2-pin (Type C) chargers will fit, but your 3-pin plugs won’t.';
+  if (lowV) note += ' Mains is 100–127V: check that hair dryers and straighteners are dual-voltage (most phone and laptop chargers are fine).';
+  return { need: true, dest, lowV, label: `Plug adapter (Type ${dest.join('/')})`, note };
+}
+
+/* ---------------- Weather ---------------- */
+const WMO = c => c == null ? ['🌡',''] : c === 0 ? ['☀️','Clear'] : c <= 2 ? ['🌤','Partly cloudy'] : c === 3 ? ['☁️','Overcast'] : c <= 48 ? ['🌫','Fog'] : c <= 57 ? ['🌦','Drizzle'] : c <= 67 ? ['🌧','Rain'] : c <= 77 ? ['🌨','Snow'] : c <= 82 ? ['🌧','Showers'] : c <= 86 ? ['🌨','Snow showers'] : ['⛈','Thunderstorms'];
+const iso = d => d.toISOString().slice(0, 10);
+const addDays = (s, n) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5);
+const fmtDate = (s, opts = { weekday: 'short', day: 'numeric', month: 'short' }) => new Date(s + 'T12:00:00Z').toLocaleDateString('en-GB', { ...opts, timeZone: 'UTC' });
+
+async function getJSON(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+async function geocode(q) {
+  const j = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=en&format=json`);
+  return (j.results || []).map(r => ({ name: r.name, admin: r.admin1 || '', country: r.country || '', cc: r.country_code || '', lat: r.latitude, lon: r.longitude }));
+}
+
+async function fetchWeather(t) {
+  const today = iso(new Date());
+  const end = addDays(t.start, t.days - 1);
+  const { lat, lon } = t.dest;
+  const lead = daysBetween(today, end);
+  if (lead <= 15 && daysBetween(today, t.start) >= -1) {
+    const s = t.start < today ? today : t.start;
+    const j = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,uv_index_max,wind_speed_10m_max&timezone=auto&start_date=${s}&end_date=${end}`);
+    const d = j.daily;
+    return { source: 'forecast', days: d.time.map((date, i) => ({ date, code: d.weather_code[i], max: d.temperature_2m_max[i], min: d.temperature_2m_min[i], rain: d.precipitation_sum[i], prob: d.precipitation_probability_max?.[i], uv: d.uv_index_max?.[i], wind: d.wind_speed_10m_max?.[i] })) };
+  }
+  // Too far ahead for a forecast: average the same dates over the last 3 years.
+  const years = [1, 2, 3];
+  const shift = (s, y) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCFullYear(d.getUTCFullYear() - y); return iso(d); };
+  const lastAvail = addDays(today, -6);
+  const sets = (await Promise.all(years.map(async y => {
+    let s = shift(t.start, y), e = shift(end, y);
+    if (e > lastAvail) { s = shift(t.start, y + 1); e = shift(end, y + 1); }
+    try {
+      const j = await getJSON(`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&timezone=auto&start_date=${s}&end_date=${e}`);
+      return j.daily;
+    } catch { return null; }
+  }))).filter(Boolean);
+  if (!sets.length) throw new Error('No climate data');
+  const n = Math.min(t.days, ...sets.map(d => d.time.length));
+  const avg = (k, i) => { const v = sets.map(d => d[k][i]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const days = [];
+  for (let i = 0; i < n; i++) {
+    const codes = sets.map(d => d.weather_code[i]).filter(x => x != null);
+    codes.sort((a, b) => a - b);
+    days.push({ date: addDays(t.start, i), code: codes.length ? codes[Math.floor(codes.length / 2)] : null,
+      max: avg('temperature_2m_max', i), min: avg('temperature_2m_min', i), rain: avg('precipitation_sum', i), wind: avg('wind_speed_10m_max', i) });
+  }
+  return { source: 'history', years: sets.length, days };
+}
+
+function climate(t, w) {
+  const c = { hot:false, warm:false, mild:false, cool:false, cold:false, freezing:false, rain:false, snow:false, uv:false, windy:false, chillyNights:false, hi:null, lo:null, rainyDays:0, known:false };
+  if (w && w.days && w.days.length) {
+    const d = w.days.filter(x => x.max != null);
+    if (d.length) {
+      c.known = true;
+      c.hi = Math.max(...d.map(x => x.max));
+      c.lo = Math.min(...d.map(x => x.min));
+      const avgHi = d.reduce((a, x) => a + x.max, 0) / d.length;
+      c.avgHi = avgHi;
+      c.rainyDays = d.filter(x => (x.rain ?? 0) >= 1 || (x.prob ?? 0) >= 50).length;
+      c.rain = c.rainyDays > 0;
+      c.snow = d.some(x => x.code >= 71 && x.code <= 86 && !(x.code >= 80 && x.code <= 82));
+      c.windy = d.some(x => (x.wind ?? 0) >= 35);
+      const maxUV = Math.max(0, ...d.map(x => x.uv ?? 0));
+      c.uv = maxUV >= 6 || (w.source === 'history' && avgHi >= 24);
+      if (avgHi >= 28) c.hot = true; else if (avgHi >= 22) c.warm = true; else if (avgHi >= 15) c.mild = true; else if (avgHi >= 8) c.cool = true; else c.cold = true;
+      if (c.lo <= 7 && avgHi < 15) { c.cold = true; c.cool = false; }
+      if (c.lo <= 9 && !c.cold) c.chillyNights = true;
+      if (c.lo <= 0 || c.snow) { c.freezing = true; c.cold = true; }
+    }
+  }
+  if (t.climateOverride) {
+    ['hot','warm','mild','cool','cold','freezing'].forEach(k => c[k] = false);
+    c[t.climateOverride] = true; if (t.climateOverride === 'freezing') c.cold = true;
+    c.uv = ['hot','warm'].includes(t.climateOverride); c.chillyNights = ['mild','warm'].includes(t.climateOverride);
+    c.known = true; c.overridden = true;
+  }
+  if (t.rainOverride) c.rain = true;
+  if (!c.known) { c.mild = true; c.unknown = true; c.rain = c.rain || false; }
+  const H = new Set(t.style || []);
+  if (H.has('ski')) { c.cold = true; c.freezing = true; }
+  if (H.has('beach') || H.has('safari')) c.uv = true;
+  return c;
+}
+
+/* ---------------- List builder ---------------- */
+const CATS = [
+  ['before', '✅ Before you leave'],
+  ['docs', '🛂 Documents & money'],
+  ['meds', '💊 Health & medication'],
+  ['tech', '🔌 Tech, adapters & earphones'],
+  ['flight', '✈️ Travel-day comfort'],
+  ['clothes', '👕 Clothing'],
+  ['work', '💼 Work'],
+  ['evening', '🥂 Formal functions'],
+  ['shoes', '👟 Shoes'],
+  ['gear', '🎒 Activity gear'],
+  ['toiletries', '🧴 Toiletries'],
+  ['extras', '🧳 Packing extras'],
+  ['mine', '⭐ My extras'],
+];
+const BAGS = { task: '📝 To do', carry: '🎒 Hand luggage', wear: '🧍 Wear on travel day', check: '🧳 Suitcase' };
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function build(t, w) {
+  const out = [];
+  const add = (cat, label, o = {}) => out.push({ id: o.id || cat + ':' + slug(label), cat, label, qty: o.qty || 0, note: o.note || '', bag: o.bag || 'check' });
+  const c = climate(t, w);
+  const D = t.days;
+  const fly = t.travel !== 'road', intl = t.travel === 'intl';
+  const H = new Set(t.style || []), A = new Set(t.activities || []), X = new Set(t.workExtra || []), care = new Set(prefs.care || []);
+  const work = t.purpose !== 'holiday', hol = t.purpose !== 'work';
+  const workDays = work ? clamp(t.workDays || D, 1, D) : 0;
+  const L = !!t.laundry;
+  const cap = n => L ? Math.min(n, 5) : n;
+  const light = t.packer === 'light', ready = t.packer === 'ready';
+  const spare = light ? 0 : 1 + (ready ? 1 : 0);
+  const formal = t.formalCount || 0;
+  const carryOnly = luggagePlan(t, c).carryOnly;
+
+  // BEFORE YOU LEAVE
+  if (fly) add('before', 'Check in online & download boarding passes', { bag: 'task', note: 'Usually opens 24–48h before departure.' });
+  add('before', 'Check the weather again the day before', { bag: 'task' });
+  add('before', 'Charge phone, backup battery, AirPods, laptop & watch', { bag: 'task' });
+  add('before', 'Download offline maps, music, shows & podcasts', { bag: 'task' });
+  if (intl) {
+    add('before', 'Passport valid 6+ months after return, with blank pages', { bag: 'task' });
+    add('before', 'Visa / e-visa / ETA sorted if needed', { bag: 'task' });
+    add('before', 'Tell your bank you’re travelling & check card fees abroad', { bag: 'task' });
+    add('before', 'Roaming bundle or travel eSIM set up', { bag: 'task' });
+    add('before', 'Travel insurance bought (incl. medical)', { bag: 'task' });
+  }
+  add('before', 'Photos of passport/ID, tickets & insurance saved to phone + cloud', { bag: 'task' });
+  if (work) add('before', 'Out-of-office & email signature set', { bag: 'task' });
+  add('before', 'Airport transfer / parking / car hire confirmed', { bag: 'task' });
+  if (fly) add('before', 'Weigh your suitcase', { bag: 'task', note: 'Economy checked bags are usually 20–23kg. Cabin bags are often 7–8kg. Check your airline.' });
+  add('before', 'Pets, plants & post arranged', { bag: 'task' });
+  add('before', 'Empty fridge & bins, switch geyser off or onto a timer', { bag: 'task' });
+  add('before', 'Unplug appliances, lock windows & doors, set alarm', { bag: 'task' });
+
+  // DOCUMENTS
+  if (intl) add('docs', 'Passport', { bag: 'carry' });
+  add('docs', intl ? 'ID card / driver’s licence' : 'ID / driver’s licence', { bag: 'carry', note: intl && (t.travel === 'road' || H.has('safari')) ? 'Get an International Driving Permit if you’ll drive abroad.' : '' });
+  if (fly) add('docs', 'Boarding passes / e-tickets', { bag: 'carry' });
+  if (intl) add('docs', 'Visa & travel insurance documents', { bag: 'carry' });
+  add('docs', 'Google access card', { bag: 'carry' });
+  add('docs', 'Bank cards (2, kept in separate places)', { bag: 'carry' });
+  if (intl) add('docs', 'Some local cash', { bag: 'carry' });
+  add('docs', 'Medical aid card', { bag: 'carry' });
+  add('docs', 'Accommodation & car-hire confirmations', { bag: 'carry' });
+  add('docs', 'Emergency contacts written down', { bag: 'carry' });
+  if (intl) add('docs', 'Pen (for arrival forms)', { bag: 'carry' });
+  if (t.travel === 'road') add('docs', 'Car licence disc, registration papers & breakdown/insurance number', { bag: 'carry' });
+  add('docs', 'Keys (house & car)', { bag: 'carry' });
+
+  // MEDS
+  (prefs.meds || []).forEach(m => {
+    const isSomnil = /somnil|zolpidem|sleep/i.test(m);
+    add('meds', m, { bag: 'carry', id: 'meds:my-' + slug(m), note: isSomnil ? 'Schedule-controlled sleep medication. Keep it in the original box with your script, in hand luggage.' : 'Hand luggage, in case your suitcase goes missing.' });
+  });
+  add('meds', 'Chronic / prescription meds (+3 days extra)', { bag: 'carry', note: intl ? 'Original packaging plus a copy of the prescription or a doctor’s letter.' : 'Original packaging.' });
+  add('meds', 'Anti-diarrhoea tablets (e.g. Imodium)', { bag: 'carry' });
+  add('meds', 'Rehydration sachets', { bag: 'check' });
+  add('meds', 'Antihistamine', { bag: 'check' });
+  add('meds', 'Antacid / heartburn tablets', { bag: 'check' });
+  add('meds', 'Plasters & antiseptic cream', { bag: 'check' });
+  add('meds', 'Hand sanitiser', { bag: 'carry' });
+  if (H.has('cruise') || t.travel === 'road' || H.has('safari')) add('meds', 'Motion-sickness tablets', { bag: 'carry' });
+  if (c.hot || c.warm || H.has('safari') || H.has('beach')) add('meds', 'Insect repellent', { bag: 'check' });
+  if (H.has('safari')) add('meds', 'Malaria tablets (if it’s a malaria area)', { bag: 'carry', note: 'See a travel clinic 1–2 weeks before. Many courses start before you arrive.' });
+  if (H.has('hiking')) add('meds', 'Blister plasters', { bag: 'check' });
+  if (fly && intl) add('meds', 'Throat lozenges & saline nasal spray (dry cabin air)', { bag: 'carry' });
+
+  // TECH
+  const ad = adapterPlan(t.dest?.cc);
+  // Your standard travel tech kit: on every trip, all in hand luggage
+  add('tech', 'AirPods', { bag: 'carry', note: 'Charge the case before you go.' });
+  add('tech', 'Backup battery', { bag: 'carry', note: fly ? 'Must go in hand luggage, never in checked bags (≤100Wh).' : '' });
+  add('tech', 'Laptop', { bag: 'carry' });
+  add('tech', 'Laptop charger', { bag: 'carry' });
+  add('tech', 'Phone charger & cable', { bag: 'carry' });
+  add('tech', 'Watch charger', { bag: 'carry' });
+  add('tech', 'International plug adapter', { id: 'tech:intl-plug', qty: ad && ad.need && work ? 2 : 0, bag: 'carry',
+    note: ad ? (ad.need ? ad.note : ad.note + ' Pack it anyway if you have layovers.') : 'Universal adapter.' });
+  if (ad && ad.need) add('tech', 'Multi-plug or USB charging hub', { bag: 'check', note: 'Then one adapter charges everything.' });
+  add('tech', 'Spare charging cable', { bag: 'carry' });
+  if (fly) add('tech', 'Noise-cancelling headphones', { bag: 'carry', note: intl ? 'Pack a wired cable or Bluetooth transmitter for in-flight screens.' : '' });
+  if (X.has('present')) { add('tech', 'Presentation clicker + HDMI/USB-C adapter', { bag: 'carry' }); add('tech', 'Presentation backed up (USB + cloud)', { bag: 'carry' }); }
+  if (fly && !carryOnly) add('tech', 'Luggage tracker (AirTag etc.) in suitcase', { bag: 'check' });
+  if (t.travel === 'road') add('tech', 'Car phone charger & mount', { bag: 'carry' });
+  if (hol) add('tech', 'Kindle / tablet', { bag: 'carry' });
+  if (H.has('safari') || H.has('hiking') || H.has('beach')) add('tech', 'Camera, spare battery & memory card', { bag: 'carry' });
+  if (H.has('safari') || H.has('hiking')) add('tech', 'Headlamp / torch', { bag: 'check' });
+
+  // TRAVEL DAY
+  if (fly) {
+    add('flight', 'Clear 1L bag for liquids (each ≤100ml)', { bag: 'carry' });
+    add('flight', 'Empty water bottle (fill after security)', { bag: 'carry' });
+    add('flight', 'Snacks', { bag: 'carry' });
+    add('flight', 'Lip balm & mini moisturiser', { bag: 'carry' });
+    add('flight', 'Warm layer for the plane (hoodie / scarf)', { bag: 'wear' });
+    add('flight', 'Mints / chewing gum', { bag: 'carry' });
+    add('flight', 'Tissues & wet wipes', { bag: 'carry' });
+    if (intl) {
+      add('flight', 'Neck pillow', { bag: 'carry' });
+      add('flight', 'Eye mask & earplugs', { bag: 'carry' });
+      add('flight', 'Compression socks', { bag: 'wear', note: 'Help with swelling on long flights.' });
+      add('flight', 'Mini toothbrush & toothpaste', { bag: 'carry' });
+    }
+    if (!carryOnly) add('flight', 'Change of underwear & a top (in case your bag is delayed)', { bag: 'carry' });
+  } else {
+    add('flight', 'Water & road-trip snacks', { bag: 'carry' });
+    add('flight', 'Sunglasses for driving', { bag: 'carry' });
+    add('flight', 'Cooler bag', { bag: 'check' });
+    add('flight', 'Card / cash for tolls & fuel', { bag: 'carry' });
+    add('flight', 'Tyre pressure, spare wheel & jack checked', { bag: 'task' });
+  }
+
+  // CLOTHING
+  const casualDays = work ? Math.max(0, D - workDays) : D;
+  const evenings = work ? Math.ceil(workDays * 0.5) : 0;
+  const under = cap(D) + spare;
+  add('clothes', 'Underwear', { qty: under });
+  add('clothes', c.cold ? 'Warm socks' : 'Socks', { qty: Math.max(1, cap(D) + spare - (work && t.workDress !== 'relaxed' ? cap(workDays) : 0)) });
+  add('clothes', 'Bras / undershirts', { qty: Math.max(1, Math.ceil(cap(D) / 2)), id: 'clothes:base-layers-tops' });
+  add('clothes', 'Pyjamas / sleepwear', { qty: D > 5 && !L ? 2 : 1 });
+  const tops = Math.max(work && !casualDays ? 1 : 2, cap(casualDays) + evenings - (light ? 1 : 0));
+  add('clothes', c.hot || c.warm ? 'T-shirts / light tops' : 'Casual tops', { qty: tops, note: H.has('safari') ? 'Neutral khaki, olive or beige. Avoid white, black & dark blue in the bush.' : (c.hot ? 'Linen & breathable cotton.' : '') });
+  if (c.hot || c.warm) {
+    add('clothes', 'Shorts / skirts', { qty: Math.max(1, Math.ceil(tops / 2)) });
+    add('clothes', 'Light trousers / jeans for evenings', { qty: 1 });
+    if (hol) add('clothes', 'Summer dress / light outfit', { qty: Math.min(3, Math.ceil(D / 3)) });
+  } else {
+    add('clothes', 'Jeans / casual trousers', { qty: Math.max(1, Math.ceil(tops / 3)) });
+  }
+  if (A.has('dinners') || H.has('cruise')) add('clothes', 'Smart-casual dinner outfits', { qty: Math.min(4, Math.max(1, Math.ceil(D / 3))) });
+  add('clothes', 'Light jumper / cardigan', { qty: c.cool || c.cold ? 2 : 1, note: c.chillyNights ? `Nights drop to about ${Math.round(c.lo)}°C.` : '' });
+  if (c.cold) {
+    add('clothes', 'Warm winter coat', { bag: 'wear', note: 'Wear it on the plane to save space.' });
+    add('clothes', 'Thermal base layers', { qty: Math.min(3, Math.ceil(D / 3)) });
+    add('clothes', 'Scarf, gloves & beanie', {});
+  } else if (c.cool || c.mild || c.chillyNights || H.has('safari')) {
+    add('clothes', H.has('safari') ? 'Fleece / warm jacket for early game drives' : 'Light jacket', { bag: 'wear', note: H.has('safari') ? 'Open vehicles at dawn are cold, even in summer.' : '' });
+  }
+  if (c.rain) add('clothes', 'Waterproof rain jacket', { note: c.rainyDays ? `Rain looks likely on ${c.rainyDays} of ${D} days.` : '' });
+  if (c.windy && !c.rain) add('clothes', 'Windbreaker', {});
+  if (c.hot || c.uv || H.has('beach') || H.has('safari')) add('clothes', 'Sun hat / cap', { note: H.has('safari') ? 'Wide brim is best.' : '' });
+  if (H.has('beach') || A.has('swim') || A.has('spa') || H.has('cruise') || c.hot) add('clothes', 'Swimwear', { qty: H.has('beach') ? 2 : 1 });
+  if (H.has('beach')) add('clothes', 'Beach cover-up / kaftan', {});
+  if (A.has('gym')) add('clothes', 'Gym / running kit', { qty: Math.min(3, Math.ceil(D / 2)) });
+  add('clothes', 'Loungewear', { qty: 1 });
+  add('clothes', 'Belt', {});
+  add('clothes', 'Comfortable travel-day outfit', { bag: 'wear' });
+  if (H.has('wedding')) add('clothes', 'Wedding outfit & accessories', { note: 'Pack it in a garment bag. Check if it needs steaming on arrival.' });
+  if (H.has('ski')) {
+    add('clothes', 'Ski jacket & ski pants', { bag: 'wear' });
+    add('clothes', 'Ski socks', { qty: Math.min(4, Math.ceil(D / 2)) });
+    add('clothes', 'Neck gaiter / buff', {});
+  }
+  if (A.has('golf')) add('clothes', 'Golf shirts & trousers/shorts', { qty: 2 });
+
+  // WORK
+  if (work) {
+    const wd = cap(workDays);
+    if (t.workDress === 'formal') {
+      add('work', 'Suits / formal work outfits', { qty: clamp(Math.ceil(workDays / 2), 1, 3), note: 'Mix and match jackets & trousers/skirts to stretch outfits.' });
+      add('work', 'Dress shirts / blouses', { qty: wd });
+      add('work', 'Ties / work accessories', { qty: Math.min(wd, 3) });
+      add('work', 'Dress socks / hosiery', { qty: wd });
+      add('work', 'Formal belt', {});
+    } else if (t.workDress === 'smart') {
+      add('work', 'Tailored trousers / skirts', { qty: clamp(Math.ceil(workDays / 2), 1, 3) });
+      add('work', 'Collared shirts / smart blouses', { qty: wd });
+      add('work', 'Blazer', { bag: 'wear', note: 'Wear it on the plane so it doesn’t crush.' });
+      add('work', 'Smart socks / hosiery', { qty: wd });
+    } else {
+      add('work', 'Smart jeans / chinos', { qty: clamp(Math.ceil(workDays / 3), 1, 2) });
+      add('work', 'Polo shirts / smart knits / tops', { qty: wd });
+    }
+    add('work', 'Laptop bag / work backpack', { bag: 'carry' });
+    add('work', 'Notebook & pens', { bag: 'carry' });
+    if (X.has('client') || X.has('conference') || t.workDress === 'formal') add('work', 'Business cards', { bag: 'carry' });
+    if (X.has('conference')) add('work', 'Conference registration / badge confirmation', { bag: 'carry' });
+    if (X.has('site')) {
+      add('work', 'Safety boots', {});
+      add('work', 'PPE (hard hat, hi-vis, glasses)', { note: 'Check what the site provides.' });
+    }
+    if (intl) add('work', 'Letter of invitation (business visa)', { bag: 'carry' });
+    if (t.workDress !== 'relaxed') add('work', 'Lint roller & travel steamer', { note: 'Or ask the hotel for an iron.' });
+    add('work', 'Expense receipts envelope', { bag: 'carry' });
+  }
+
+  // FORMAL FUNCTIONS
+  if (formal > 0) {
+    const n = Math.min(formal, light ? 1 : 3);
+    if (t.formalCode === 'blacktie') {
+      add('evening', 'Tuxedo / evening gown', { qty: Math.min(formal, 2) });
+      add('evening', 'Dress shirt, bow tie & cufflinks / evening jewellery', {});
+      add('evening', 'Patent formal shoes / evening heels', {});
+    } else if (t.formalCode === 'cocktail') {
+      add('evening', 'Cocktail outfit (dark suit / cocktail dress)', { qty: n, note: formal > n ? 'Re-wear with different accessories.' : '' });
+      add('evening', 'Evening jewellery / tie & pocket square', {});
+    } else {
+      add('evening', 'Smart evening outfit', { qty: n });
+    }
+    add('evening', 'Evening bag / clutch', {});
+    add('evening', 'Garment bag (keeps it uncreased)', { note: 'Hang it in the cabin if the crew allows.' });
+    add('evening', 'Spare tights / collar stays / safety pins', {});
+    add('evening', 'Fragrance (travel size)', {});
+  }
+
+  // SHOES
+  add('shoes', 'Comfortable walking shoes', { bag: 'wear' });
+  if (c.hot || c.warm || H.has('beach') || A.has('swim') || A.has('spa')) add('shoes', 'Sandals / flip-flops', {});
+  if (A.has('dinners') || formal || H.has('cruise') || H.has('wedding')) add('shoes', 'Smart evening shoes', {});
+  if (work && t.workDress === 'formal') add('shoes', 'Formal work shoes', {});
+  else if (work && t.workDress === 'smart') add('shoes', 'Smart work shoes / loafers', {});
+  else if (work) add('shoes', 'Smart sneakers', {});
+  if (c.cold || (c.rain && !c.hot)) add('shoes', c.cold ? 'Warm waterproof boots' : 'Water-resistant shoes', {});
+  if (A.has('gym')) add('shoes', 'Running / gym trainers', {});
+  if (H.has('hiking')) add('shoes', 'Hiking boots (worn in)', { bag: 'wear' });
+  if (A.has('golf')) add('shoes', 'Golf shoes', {});
+  if (H.has('ski')) add('shoes', 'Après-ski / snow boots', {});
+  if (!light) add('shoes', 'Slippers', {});
+  add('shoes', 'Shoe bags', {});
+
+  // ACTIVITY GEAR
+  if (H.has('beach')) { add('gear', 'Beach towel', {}); add('gear', 'Beach bag', {}); add('gear', 'Waterproof phone pouch', {}); add('gear', 'After-sun / aloe gel', {}); }
+  if (H.has('safari')) { add('gear', 'Binoculars', { bag: 'carry' }); add('gear', 'Dust cover / ziplock for camera', {}); }
+  if (H.has('hiking')) { add('gear', 'Daypack', {}); add('gear', 'Refillable water bottle / hydration bladder', {}); add('gear', 'Quick-dry hiking tops', { qty: 2 }); add('gear', 'Trail snacks', {}); }
+  if (H.has('ski')) { add('gear', 'Ski gloves', {}); add('gear', 'Goggles', {}); add('gear', 'Helmet (or book rental)', {}); add('gear', 'SPF lip balm & hand warmers', {}); add('gear', 'Ski pass / rental confirmation', { bag: 'carry' }); }
+  if (H.has('city')) { add('gear', 'Cross-body / anti-theft bag', {}); add('gear', 'Foldable day bag', {}); }
+  if (H.has('cruise')) { add('gear', 'Lanyard for cruise card', {}); add('gear', 'Small day bag for shore excursions', {}); }
+  if (H.has('wedding')) add('gear', 'Wedding gift / card', { bag: 'carry' });
+  if (H.has('family')) add('gear', 'Gifts for hosts', {});
+  if (A.has('swim')) add('gear', 'Swimming goggles', {});
+  if (A.has('golf')) add('gear', 'Golf glove, balls & tees (rent or bring clubs)', {});
+
+  // TOILETRIES
+  const liq = carryOnly && fly ? ' (≤100ml)' : '';
+  add('toiletries', 'Toiletry bag', {});
+  add('toiletries', 'Toothbrush, toothpaste & floss', {});
+  add('toiletries', 'Deodorant' + liq, {});
+  add('toiletries', 'Shampoo & conditioner' + liq, { note: 'Skip if the hotel provides it.' });
+  add('toiletries', 'Body wash / soap' + liq, {});
+  add('toiletries', 'Face wash & moisturiser' + liq, {});
+  add('toiletries', (c.uv || c.hot ? 'Sunscreen SPF 50' : 'Sunscreen') + liq, { note: c.uv ? 'High UV expected.' : '' });
+  add('toiletries', 'Hairbrush / comb & hair ties', {});
+  add('toiletries', 'Nail clippers & tweezers', { note: carryOnly && fly ? 'Small scissors (<6cm) are usually OK in cabin bags.' : '' });
+  add('toiletries', 'Cotton buds / pads', {});
+  add('toiletries', 'Hand cream', {});
+  add('toiletries', 'Perfume / cologne (travel size)', {});
+  if (care.has('shave')) add('toiletries', 'Razor & shaving cream' + liq, {});
+  if (care.has('makeup')) { add('toiletries', 'Makeup bag', {}); add('toiletries', 'Makeup remover / wipes', {}); }
+  if (care.has('hair')) add('toiletries', 'Hair dryer / straightener / curler', { note: ad && ad.lowV ? 'Check it is dual voltage.' : 'Check if the hotel has a hair dryer.' });
+  if (care.has('contacts')) add('toiletries', 'Contact lenses, case & solution', { bag: 'carry' });
+  if (care.has('glasses')) add('toiletries', 'Glasses & case (+ prescription sunglasses)', { bag: 'carry' });
+  if (care.has('period')) add('toiletries', 'Period products', { bag: 'carry' });
+  if (care.has('skincare')) add('toiletries', 'Serums & night cream', {});
+  if (D > 5 && !L) add('toiletries', 'Travel laundry wash', {});
+
+  // EXTRAS
+  add('extras', 'Sunglasses', { bag: 'carry' });
+  if (c.rain) add('extras', 'Compact umbrella', { bag: 'carry' });
+  if (!light) add('extras', 'Packing cubes', {});
+  add('extras', 'Laundry bag for dirty clothes', {});
+  add('extras', 'Foldable tote / shopping bag', {});
+  add('extras', 'Ziplock bags (spares)', {});
+  if (fly && !carryOnly) add('extras', 'Luggage lock (TSA approved)', {});
+  if (!carryOnly) add('extras', 'Luggage tag with your contact details', {});
+  add('extras', 'Mini sewing kit & stain-remover pen', {});
+  if (ready) add('extras', 'Earplugs (for hotel noise)', {});
+
+  // ALWAYS
+  (prefs.always || []).forEach(a => add('mine', a, { id: 'mine:' + slug(a) }));
+
+  // custom (user added for this trip)
+  (S.custom || []).forEach(ci => out.push({ ...ci, custom: true }));
+  // drop duplicates
+  const seen = new Set();
+  return out.filter(i => !seen.has(i.id) && seen.add(i.id));
+}
+
+/* ---------------- Luggage ---------------- */
+function luggagePlan(t, c) {
+  const H = new Set(t.style || []), A = new Set(t.activities || []);
+  const D = t.days, fly = t.travel !== 'road';
+  const eff = t.laundry ? Math.min(D, 5) : D;
+  const work = t.purpose !== 'holiday';
+  let vol = eff;
+  if (work && t.workDress === 'formal') vol += 2;
+  vol += (t.formalCount || 0) * (t.formalCode === 'blacktie' ? 2 : 1.2);
+  if (c.cold) vol += 3; else if (c.cool) vol += 1.5;
+  if (H.has('ski')) vol += 5;
+  if (H.has('hiking')) vol += 1.5;
+  if (H.has('wedding')) vol += 1;
+  if (A.has('golf')) vol += 1;
+  if (A.has('gym')) vol += 0.5;
+  if (t.packer === 'light') vol -= 1.5;
+  if (t.packer === 'ready') vol += 2;
+
+  const reasons = [];
+  const drivers = [];
+  if (eff >= 7) drivers.push(`${eff} days of clothes`);
+  if (work && t.workDress === 'formal') drivers.push('suits');
+  if (t.formalCount) drivers.push(`${t.formalCount} formal function${t.formalCount > 1 ? 's' : ''}`);
+  if (c.cold) drivers.push('bulky warm layers');
+  if (H.has('ski')) drivers.push('ski kit');
+  if (H.has('hiking')) drivers.push('hiking gear');
+  let main, size, why, carryOnly = false;
+  if (vol <= 5 && !H.has('ski')) {
+    carryOnly = fly;
+    main = fly ? 'Cabin bag only' : 'Weekend bag / small suitcase';
+    size = fly ? '55 × 40 × 20 cm wheelie, usually 7–8kg' : 'Up to ~40L';
+    why = `${D} day${D > 1 ? 's' : ''}${t.laundry ? ' with laundry' : ''} is little enough to skip checked luggage. You won't wait at the carousel and your bag can't get lost.`;
+  } else if (vol <= 10) {
+    main = 'Medium suitcase';
+    size = '65–69 cm, about 60–75L, packs to ~20–23kg';
+    why = (drivers.length ? 'Room for ' + drivers.join(', ') + '. ' : '') + 'A large case tempts overpacking and overweight fees.';
+  } else {
+    main = 'Large suitcase';
+    size = '75–80 cm, about 90L+, check your 23kg limit';
+    why = (drivers.length ? 'You need the space for ' + drivers.join(', ') + '.' : 'Long trip with lots of outfits.') + ' Pack heavy items at the wheel end.';
+  }
+  if (H.has('safari')) reasons.push('If you’re taking a light-aircraft transfer, most camps require a <b>soft-sided duffel</b> (no wheels or frame). The limit is often 15–20kg <i>including</i> hand luggage.');
+  if ((t.formalCount || 0) > 0 || (work && t.workDress === 'formal') || H.has('wedding')) reasons.push('A <b>hard-shell case</b> or a <b>garment bag</b> keeps suits and evening wear from crushing.');
+  if (c.cold) reasons.push('Wear your bulkiest coat and boots on the plane to free up space.');
+  if (H.has('ski')) reasons.push('Ski kit is bulky. Consider renting skis, boots and helmet instead of flying with them.');
+  if (!fly) reasons.push('Road trip: soft bags squeeze into the boot more easily than hard cases.');
+  if (t.laundry && D > 5) reasons.push('With laundry you only need about 5 days of clothes, however long you stay.');
+
+  let hand, handSize, handWhy;
+  if (fly) {
+    hand = carryOnly ? 'Yes, plus a personal item' : 'Yes, take hand luggage';
+    if (work) { handSize = 'Laptop backpack or tote (fits under the seat)'; }
+    else if (t.travel === 'intl') { handSize = 'Backpack or tote under the seat. Add a cabin wheelie if your fare allows.'; }
+    else { handSize = 'Backpack / handbag'; }
+    const medNames = (prefs.meds || []).slice(0, 3).map(m => m.replace(/\s*\(.*\)/, '')).join(', ');
+    handWhy = ['All medication' + (medNames ? ` (${medNames}…)` : ''), 'Passport, Google access card & bank cards', 'Backup battery (not allowed in checked bags)', 'Laptop, AirPods, all chargers & plug adapter', 'Valuables & jewellery', carryOnly ? 'Liquids ≤100ml in a clear 1L bag' : 'A change of clothes in case your suitcase is delayed'];
+  } else {
+    hand = 'A day bag in the car';
+    handSize = 'Backpack / tote within reach';
+    handWhy = ['Meds, snacks & water', 'Documents & licence', 'Chargers & earphones', 'A warm layer'];
+  }
+  return { main, size, why, reasons, hand, handSize, handWhy, carryOnly };
+}
+
+/* ---------------- Setup form ---------------- */
+let picked = null;
+const homeSel = $('#home');
+COUNTRIES.forEach(([cc, n]) => { const o = document.createElement('option'); o.value = cc; o.textContent = n; homeSel.appendChild(o); });
+homeSel.value = prefs.home;
+homeSel.addEventListener('change', () => { prefs.home = homeSel.value; persistPrefs(); });
+
+const startIn = $('#start'), daysIn = $('#days');
+startIn.value = addDays(iso(new Date()), 7);
+const updReturn = () => {
+  const d = parseInt(daysIn.value, 10);
+  if (startIn.value && d > 0) $('#returnHint').textContent = 'Back ' + fmtDate(addDays(startIn.value, d - 1), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+};
+startIn.addEventListener('change', updReturn); daysIn.addEventListener('input', updReturn); updReturn();
+
+const radio = n => ($(`input[name=${n}]:checked`) || {}).value;
+const checks = n => $$(`input[name=${n}]:checked`).map(i => i.value);
+const setRadio = (n, v) => { const el = $(`input[name=${n}][value="${v}"]`); if (el) el.checked = true; };
+const setChecks = (n, arr) => $$(`input[name=${n}]`).forEach(i => i.checked = (arr || []).includes(i.value));
+
+function syncBlocks() {
+  const p = radio('purpose');
+  $('#workBlock').classList.toggle('hidden', p === 'holiday');
+  $('#holidayBlock').classList.toggle('hidden', p === 'work');
+  $('#formalCodeWrap').classList.toggle('hidden', !(parseInt($('#formalCount').value, 10) > 0));
+}
+$$('input[name=purpose]').forEach(i => i.addEventListener('change', () => {
+  const d = parseInt(daysIn.value, 10) || 1;
+  if (i.value === 'work') $('#workDays').value = d; else if (i.value === 'both') $('#workDays').value = Math.max(1, Math.ceil(d / 2));
+  syncBlocks();
+}));
+$('#formalCount').addEventListener('input', syncBlocks);
+
+function showPicked() { $('#picked').textContent = picked ? `📍 ${picked.name}${picked.admin ? ', ' + picked.admin : ''}, ${picked.country}` : ''; }
+async function doSearch() {
+  const q = $('#dest').value.trim(); const box = $('#geoResults'); box.innerHTML = '';
+  if (!q) return;
+  box.textContent = 'Searching…';
+  try {
+    const res = await geocode(q); box.innerHTML = '';
+    if (!res.length) { box.textContent = 'No places found. Try another spelling.'; return; }
+    if (res.length === 1) { picked = res[0]; showPicked(); return; }
+    res.forEach(r => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.textContent = `${r.name}${r.admin ? ', ' + r.admin : ''}, ${r.country}`;
+      b.onclick = () => { picked = r; box.innerHTML = ''; $('#dest').value = r.name; showPicked(); };
+      box.appendChild(b);
+    });
+  } catch { box.textContent = 'Couldn’t reach the place search. You can still build the list and set the weather by hand.'; }
+}
+$('#destSearch').addEventListener('click', doSearch);
+$('#dest').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } });
+$('#dest').addEventListener('input', () => { if (picked && $('#dest').value.trim() !== picked.name) { picked = null; showPicked(); } });
+
+function chipList(boxSel, arr, onChange) {
+  const box = $(boxSel); box.innerHTML = '';
+  arr.forEach((m, i) => {
+    const s = document.createElement('span'); s.className = 'med'; s.append(m);
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove ' + m);
+    x.onclick = () => { arr.splice(i, 1); onChange(); };
+    s.appendChild(x); box.appendChild(s);
+  });
+  if (!arr.length) box.innerHTML = '<span class="hint">Nothing yet.</span>';
+}
+const renderMeds = () => { chipList('#medList', prefs.meds, () => { persistPrefs(); renderMeds(); refreshIfBuilt(); }); };
+const renderAlways = () => { chipList('#alwaysList', prefs.always, () => { persistPrefs(); renderAlways(); refreshIfBuilt(); }); };
+function wireAdd(inSel, btnSel, arr, rerender) {
+  const go = () => { const v = $(inSel).value.trim(); if (!v) return; if (!arr().some(x => x.toLowerCase() === v.toLowerCase())) arr().push(v); $(inSel).value = ''; persistPrefs(); rerender(); refreshIfBuilt(); };
+  $(btnSel).addEventListener('click', go);
+  $(inSel).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+}
+wireAdd('#medInput', '#medAdd', () => prefs.meds, renderMeds);
+wireAdd('#alwaysInput', '#alwaysAdd', () => prefs.always, renderAlways);
+setChecks('care', prefs.care);
+$$('input[name=care]').forEach(i => i.addEventListener('change', () => { prefs.care = checks('care'); persistPrefs(); refreshIfBuilt(); }));
+renderMeds(); renderAlways();
+
+function fillForm(t) {
+  if (!t) return;
+  $('#dest').value = t.dest?.name || t.destText || '';
+  picked = t.dest || null; showPicked();
+  startIn.value = t.start; daysIn.value = t.days; updReturn();
+  setRadio('travel', t.travel); setRadio('purpose', t.purpose); setRadio('workDress', t.workDress || 'smart'); setRadio('packer', t.packer || 'normal');
+  $('#workDays').value = t.workDays || 1; $('#formalCount').value = t.formalCount || 0; $('#formalCode').value = t.formalCode || 'cocktail';
+  setChecks('style', t.style); setChecks('act', t.activities); setChecks('workExtra', t.workExtra);
+  $('#laundry').checked = !!t.laundry;
+  syncBlocks();
+}
+
+$('#build').addEventListener('click', async () => {
+  const msg = $('#buildMsg');
+  const days = clamp(parseInt(daysIn.value, 10) || 1, 1, 90);
+  if (!startIn.value) { msg.textContent = 'Pick a departure date.'; return; }
+  const q = $('#dest').value.trim();
+  if (!q) { msg.textContent = 'Where are you going?'; $('#dest').focus(); return; }
+  msg.textContent = 'Looking up the weather…';
+  if (!picked || picked.name !== q) {
+    try { const r = await geocode(q); picked = r[0] || null; } catch { picked = null; }
+  }
+  const prev = S.trip || {};
+  const t = {
+    destText: q, dest: picked, start: startIn.value, days,
+    travel: radio('travel'), purpose: radio('purpose'), workDress: radio('workDress'),
+    workDays: clamp(parseInt($('#workDays').value, 10) || 1, 1, days), workExtra: checks('workExtra'),
+    formalCount: clamp(parseInt($('#formalCount').value, 10) || 0, 0, 20), formalCode: $('#formalCode').value,
+    style: radio('purpose') === 'work' ? [] : checks('style'), activities: checks('act'),
+    packer: radio('packer'), laundry: $('#laundry').checked,
+    climateOverride: prev.climateOverride || '', rainOverride: !!prev.rainOverride,
+  };
+  let w = null, werr = '';
+  if (t.dest) { try { w = await fetchWeather(t); } catch (e) { werr = 'Couldn’t get weather for those dates. Set it below.'; } }
+  else werr = 'Couldn’t find that place, so there’s no weather. Set it below.';
+  S.trip = t; S.weather = w; S.weatherErr = werr;
+  persist(); msg.textContent = '';
+  showResults(); window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* ---------------- Results ---------------- */
+function showResults() {
+  $('#setup').classList.add('hidden'); $('#results').classList.remove('hidden');
+  render();
+}
+function refreshIfBuilt() { if (S.trip && !$('#results').classList.contains('hidden')) render(); }
+
+function render() {
+  const t = S.trip, w = S.weather, c = climate(t, w);
+  const end = addDays(t.start, t.days - 1);
+  const place = t.dest ? `${t.dest.name}, ${t.dest.country}` : t.destText;
+  $('#sumTitle').textContent = place;
+  const purpose = { holiday: 'Holiday', work: 'Work trip', both: 'Work + holiday' }[t.purpose];
+  const travel = { intl: 'International flight', local: 'Local flight', road: 'Road trip' }[t.travel];
+  $('#sumMeta').textContent = `${fmtDate(t.start)} – ${fmtDate(end, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · ${t.days} day${t.days > 1 ? 's' : ''} · ${purpose} · ${travel}`;
+
+  // weather
+  const wb = $('#weatherBox'); wb.innerHTML = '';
+  if (w && w.days?.length) {
+    const p = document.createElement('p'); p.className = 'hint';
+    p.textContent = w.source === 'forecast' ? 'Forecast for your dates:' : `Too far ahead for a forecast, so this is what these dates were like on average over the last ${w.years} year${w.years > 1 ? 's' : ''}:`;
+    wb.appendChild(p);
+    const strip = document.createElement('div'); strip.className = 'days';
+    w.days.forEach(d => {
+      const [ic, desc] = WMO(d.code);
+      const el = document.createElement('div'); el.className = 'day'; el.title = desc;
+      el.innerHTML = `<div>${fmtDate(d.date, { weekday: 'short', day: 'numeric' })}</div><span class="ic">${ic}</span><b>${Math.round(d.max)}°</b> / ${Math.round(d.min)}°` +
+        (d.prob != null ? `<div>💧${d.prob}%</div>` : (d.rain != null ? `<div>💧${d.rain.toFixed(1)}mm</div>` : ''));
+      strip.appendChild(el);
+    });
+    wb.appendChild(strip);
+    if (w.source === 'forecast' && w.days.length < t.days) { const n = document.createElement('p'); n.className = 'hint'; n.textContent = `The forecast only covers ${w.days.length} of your ${t.days} days so far. Check back closer to the time.`; wb.appendChild(n); }
+  }
+  if (S.weatherErr) { const n = document.createElement('div'); n.className = 'notice'; n.textContent = S.weatherErr; wb.appendChild(n); }
+
+  const tags = $('#climateTags'); tags.innerHTML = '';
+  const tg = [];
+  if (c.freezing) tg.push('🥶 Freezing'); else if (c.cold) tg.push('🧥 Cold'); else if (c.cool) tg.push('🍂 Cool'); else if (c.mild) tg.push('🌤 Mild'); else if (c.warm) tg.push('😎 Warm'); else if (c.hot) tg.push('🔥 Hot');
+  if (c.chillyNights) tg.push('🌙 Chilly evenings');
+  if (c.rain) tg.push('☔ Rain likely');
+  if (c.snow) tg.push('❄️ Snow');
+  if (c.uv) tg.push('🕶 High UV');
+  if (c.windy) tg.push('💨 Windy');
+  if (c.unknown) tg.push('Weather unknown: assuming mild');
+  if (c.overridden) tg.push('(set by you)');
+  const ad = adapterPlan(t.dest?.cc);
+  if (ad) tg.push(ad.need ? `🔌 Adapter needed: Type ${ad.dest ? ad.dest.join('/') : '?'}` : '🔌 No adapter needed');
+  tg.forEach(x => { const s = document.createElement('span'); s.className = 'tag'; s.textContent = x; tags.appendChild(s); });
+  $('#climateOverride').value = t.climateOverride || '';
+  $('#rainOverride').checked = !!t.rainOverride;
+
+  // luggage
+  const lp = luggagePlan(t, c);
+  $('#bags').innerHTML = `
+    <div class="bag"><div class="hint">🧳 Main bag</div><div class="big">${lp.main}</div><div>${lp.size}</div>
+      <ul><li>${lp.why}</li>${lp.reasons.map(r => `<li>${r}</li>`).join('')}</ul></div>
+    <div class="bag"><div class="hint">🎒 Do you need hand luggage?</div><div class="big">${lp.hand}</div><div>${lp.handSize}</div>
+      <ul>${lp.handWhy.map(r => `<li>${r}</li>`).join('')}</ul></div>`;
+
+  renderList();
+}
+
+function renderList() {
+  const items = build(S.trip, S.weather).filter(i => !S.hidden[i.id]);
+  const list = $('#list'); list.innerHTML = '';
+  list.classList.toggle('hide-done', !!S.hideDone);
+  $('#hideDone').checked = !!S.hideDone;
+  setRadio('view', S.view);
+  const byBag = S.view === 'bag';
+  const groups = byBag ? Object.entries(BAGS) : CATS;
+  const keyOf = i => byBag ? i.bag : i.cat;
+  const road = S.trip.travel === 'road';
+
+  groups.forEach(([key, title]) => {
+    if (byBag && key === 'carry' && road) title = '🎒 Day bag (in the car)';
+    const gi = items.filter(i => keyOf(i) === key);
+    if (!gi.length && (byBag || !['mine'].includes(key))) return;
+    const done = gi.filter(i => S.checked[i.id]).length;
+    const sec = document.createElement('div');
+    const ck = (byBag ? 'b:' : 'c:') + key;
+    sec.className = 'cat' + (gi.length && done === gi.length ? ' done' : '') + (S.collapsed[ck] ? ' collapsed' : '');
+    const head = document.createElement('div'); head.className = 'cat-head';
+    head.innerHTML = `<h3></h3><span class="cnt">${done === gi.length && gi.length ? '✓ ' : ''}${done}/${gi.length} ${S.collapsed[ck] ? '▸' : '▾'}</span>`;
+    head.querySelector('h3').textContent = title;
+    head.onclick = () => { S.collapsed[ck] = !S.collapsed[ck]; persist(); renderList(); };
+    sec.appendChild(head);
+    const ul = document.createElement('ul'); ul.className = 'items';
+    gi.forEach(i => ul.appendChild(itemRow(i, byBag)));
+    sec.appendChild(ul);
+    if (!byBag) {
+      const ar = document.createElement('div'); ar.className = 'add-row no-print';
+      const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = 'Add something to ' + title.replace(/^\S+\s/, '') + '…';
+      const b = document.createElement('button'); b.className = 'btn ghost small'; b.type = 'button'; b.textContent = 'Add';
+      const go = () => { const v = inp.value.trim(); if (!v) return; S.custom.push({ id: 'custom:' + Date.now().toString(36), cat: key, label: v, qty: 0, note: '', bag: key === 'before' ? 'task' : (['docs', 'meds', 'tech'].includes(key) ? 'carry' : 'check') }); persist(); renderList(); };
+      b.onclick = go; inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+      ar.append(inp, b); sec.appendChild(ar);
+    }
+    list.appendChild(sec);
+  });
+
+  const total = items.length, got = items.filter(i => S.checked[i.id]).length;
+  const pct = total ? Math.round(got / total * 100) : 0;
+  $('#progLabel').textContent = got === total && total ? `All ${total} packed. Have a great trip! 🎉` : `${got} of ${total} packed`;
+  $('#progPct').textContent = pct + '%';
+  $('#progBar').style.width = pct + '%';
+  const nh = Object.keys(S.hidden).length;
+  const rn = $('#removedNote'); rn.innerHTML = '';
+  if (nh) { rn.append(`${nh} item${nh > 1 ? 's' : ''} removed from this list. `); const b = document.createElement('button'); b.className = 'linkbtn'; b.textContent = 'Restore them'; b.onclick = () => { S.hidden = {}; persist(); renderList(); }; rn.appendChild(b); }
+}
+
+function itemRow(i, byBag) {
+  const li = document.createElement('li'); li.className = 'item' + (S.checked[i.id] ? ' checked' : '');
+  const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!S.checked[i.id]; cb.id = 'i-' + i.id.replace(/[^a-z0-9]/gi, '_');
+  cb.addEventListener('change', () => { if (cb.checked) S.checked[i.id] = true; else delete S.checked[i.id]; persist(); renderList(); });
+  const body = document.createElement('div'); body.className = 'body';
+  const lbl = document.createElement('label'); lbl.className = 'lbl'; lbl.htmlFor = cb.id; lbl.textContent = i.label;
+  if (i.qty > 0) { const q = document.createElement('span'); q.className = 'qty'; q.textContent = '×' + i.qty; lbl.appendChild(q); }
+  body.appendChild(lbl);
+  if (i.note) { const n = document.createElement('span'); n.className = 'note'; n.textContent = i.note; body.appendChild(n); }
+  li.append(cb, body);
+  if (!byBag && i.bag !== 'check' && i.bag !== 'task') {
+    const wtag = document.createElement('span'); wtag.className = 'where' + (i.bag === 'carry' ? ' carry' : '');
+    wtag.textContent = { carry: S.trip.travel === 'road' ? 'Day bag' : 'Hand luggage', wear: 'Wear', task: 'To do' }[i.bag];
+    li.appendChild(wtag);
+  }
+  const x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.textContent = '×'; x.title = 'Not needed. Remove from list'; x.setAttribute('aria-label', 'Remove ' + i.label);
+  x.onclick = () => {
+    if (i.custom) S.custom = S.custom.filter(c => c.id !== i.id); else S.hidden[i.id] = true;
+    delete S.checked[i.id]; persist(); renderList();
+  };
+  li.appendChild(x);
+  return li;
+}
+
+$('#climateOverride').addEventListener('change', e => { S.trip.climateOverride = e.target.value; persist(); render(); });
+$('#rainOverride').addEventListener('change', e => { S.trip.rainOverride = e.target.checked; persist(); render(); });
+$$('input[name=view]').forEach(r => r.addEventListener('change', () => { S.view = r.value; persist(); renderList(); }));
+$('#hideDone').addEventListener('change', e => { S.hideDone = e.target.checked; persist(); renderList(); });
+$('#printBtn').addEventListener('click', () => window.print());
+$('#clearTicks').addEventListener('click', () => { if (confirm('Untick everything on this list?')) { S.checked = {}; persist(); renderList(); } });
+$('#newTrip').addEventListener('click', () => {
+  if (!confirm('Start a new trip? Ticks, removed items and items you added to this trip will be cleared. Your meds and always-pack extras are kept.')) return;
+  S = { trip: null, weather: null, checked: {}, hidden: {}, custom: [], collapsed: {}, view: S.view, hideDone: false };
+  persist(); picked = null; $('#dest').value = ''; showPicked(); $('#geoResults').innerHTML = '';
+  $('#results').classList.add('hidden'); $('#setup').classList.remove('hidden'); $('#cancelEdit').classList.add('hidden');
+});
+$('#editTrip').addEventListener('click', () => {
+  fillForm(S.trip); $('#results').classList.add('hidden'); $('#setup').classList.remove('hidden');
+  $('#build').textContent = 'Update my packing list →'; $('#cancelEdit').classList.remove('hidden');
+  window.scrollTo({ top: 0 });
+});
+$('#cancelEdit').addEventListener('click', () => { $('#cancelEdit').classList.add('hidden'); showResults(); });
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+syncBlocks();
+if (S.trip) { fillForm(S.trip); $('#build').textContent = 'Update my packing list →'; showResults(); }
+})();
+</script>
+</body>
+</html>
