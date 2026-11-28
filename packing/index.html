@@ -500,7 +500,7 @@ function build(t, w) {
   // BEFORE YOU LEAVE
   if (fly) add('before', 'Check in online & download boarding passes', { bag: 'task', note: 'Usually opens 24–48h before departure.' });
   add('before', 'Check the weather again the day before', { bag: 'task' });
-  add('before', 'Charge phone, power bank, earphones, laptop & watch', { bag: 'task' });
+  add('before', 'Charge phone, backup battery, AirPods, laptop & watch', { bag: 'task' });
   add('before', 'Download offline maps, music, shows & podcasts', { bag: 'task' });
   if (intl) {
     add('before', 'Passport valid 6+ months after return, with blank pages', { bag: 'task' });
@@ -522,6 +522,7 @@ function build(t, w) {
   add('docs', intl ? 'ID card / driver’s licence' : 'ID / driver’s licence', { bag: 'carry', note: intl && (t.travel === 'road' || H.has('safari')) ? 'Get an International Driving Permit if you’ll drive abroad.' : '' });
   if (fly) add('docs', 'Boarding passes / e-tickets', { bag: 'carry' });
   if (intl) add('docs', 'Visa & travel insurance documents', { bag: 'carry' });
+  add('docs', 'Google access card', { bag: 'carry' });
   add('docs', 'Bank cards (2, kept in separate places)', { bag: 'carry' });
   if (intl) add('docs', 'Some local cash', { bag: 'carry' });
   add('docs', 'Medical aid card', { bag: 'carry' });
@@ -551,16 +552,19 @@ function build(t, w) {
 
   // TECH
   const ad = adapterPlan(t.dest?.cc);
-  if (ad && ad.need) add('tech', ad.label, { qty: work ? 2 : 1, bag: 'carry', note: ad.note });
+  // Your standard travel tech kit: on every trip, all in hand luggage
+  add('tech', 'AirPods', { bag: 'carry', note: 'Charge the case before you go.' });
+  add('tech', 'Backup battery', { bag: 'carry', note: fly ? 'Must go in hand luggage, never in checked bags (≤100Wh).' : '' });
+  add('tech', 'Laptop', { bag: 'carry' });
+  add('tech', 'Laptop charger', { bag: 'carry' });
+  add('tech', 'Phone charger & cable', { bag: 'carry' });
+  add('tech', 'Watch charger', { bag: 'carry' });
+  add('tech', 'International plug adapter', { id: 'tech:intl-plug', qty: ad && ad.need && work ? 2 : 0, bag: 'carry',
+    note: ad ? (ad.need ? ad.note : ad.note + ' Pack it anyway if you have layovers.') : 'Universal adapter.' });
   if (ad && ad.need) add('tech', 'Multi-plug or USB charging hub', { bag: 'check', note: 'Then one adapter charges everything.' });
-  add('tech', 'Phone & charger', { bag: 'carry' });
-  add('tech', 'Charging cables (spare included)', { bag: 'carry' });
-  add('tech', 'Earphones / earbuds', { bag: 'carry' });
+  add('tech', 'Spare charging cable', { bag: 'carry' });
   if (fly) add('tech', 'Noise-cancelling headphones', { bag: 'carry', note: intl ? 'Pack a wired cable or Bluetooth transmitter for in-flight screens.' : '' });
-  add('tech', 'Power bank', { bag: 'carry', note: fly ? 'Must go in hand luggage, never in checked bags (≤100Wh).' : '' });
-  if (work) add('tech', 'Laptop & charger', { bag: 'carry' });
   if (X.has('present')) { add('tech', 'Presentation clicker + HDMI/USB-C adapter', { bag: 'carry' }); add('tech', 'Presentation backed up (USB + cloud)', { bag: 'carry' }); }
-  add('tech', 'Smartwatch / fitness-tracker charger', { bag: 'check' });
   if (fly && !carryOnly) add('tech', 'Luggage tracker (AirTag etc.) in suitcase', { bag: 'check' });
   if (t.travel === 'road') add('tech', 'Car phone charger & mount', { bag: 'carry' });
   if (hol) add('tech', 'Kindle / tablet', { bag: 'carry' });
@@ -654,7 +658,6 @@ function build(t, w) {
     }
     add('work', 'Laptop bag / work backpack', { bag: 'carry' });
     add('work', 'Notebook & pens', { bag: 'carry' });
-    add('work', 'Work ID / access card', { bag: 'carry' });
     if (X.has('client') || X.has('conference') || t.workDress === 'formal') add('work', 'Business cards', { bag: 'carry' });
     if (X.has('conference')) add('work', 'Conference registration / badge confirmation', { bag: 'carry' });
     if (X.has('site')) {
@@ -812,7 +815,7 @@ function luggagePlan(t, c) {
     else if (t.travel === 'intl') { handSize = 'Backpack or tote under the seat. Add a cabin wheelie if your fare allows.'; }
     else { handSize = 'Backpack / handbag'; }
     const medNames = (prefs.meds || []).slice(0, 3).map(m => m.replace(/\s*\(.*\)/, '')).join(', ');
-    handWhy = ['All medication' + (medNames ? ` (${medNames}…)` : ''), 'Passport, cards & documents', 'Power bank (not allowed in checked bags)', 'Laptop, earphones, chargers & adapter', 'Valuables & jewellery', carryOnly ? 'Liquids ≤100ml in a clear 1L bag' : 'A change of clothes in case your suitcase is delayed'];
+    handWhy = ['All medication' + (medNames ? ` (${medNames}…)` : ''), 'Passport, Google access card & bank cards', 'Backup battery (not allowed in checked bags)', 'Laptop, AirPods, all chargers & plug adapter', 'Valuables & jewellery', carryOnly ? 'Liquids ≤100ml in a clear 1L bag' : 'A change of clothes in case your suitcase is delayed'];
   } else {
     hand = 'A day bag in the car';
     handSize = 'Backpack / tote within reach';
