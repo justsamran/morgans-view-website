@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/packing", "destination": "https://suitcase-packing.vercel.app/", "permanent": true },
+    { "source": "/packing/:path*", "destination": "https://suitcase-packing.vercel.app/:path*", "permanent": true }
+  ]
+}
